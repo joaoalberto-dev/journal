@@ -9,19 +9,17 @@ export interface EntryPayload {
   html: string;
 }
 
-export async function createEntry(
+/**
+ * Inserts or updates an entry. Using a single upsert keeps the first
+ * save of a new block and later saves free of ordering races.
+ */
+export async function saveEntry(
+  id: string,
   date: DayKey,
+  createdAt: number,
   payload: EntryPayload,
-  id: string = crypto.randomUUID(),
-): Promise<Entry> {
-  const now = Date.now();
-  const entry: Entry = { id, date, createdAt: now, updatedAt: now, ...payload };
-  await db.entries.add(entry);
-  return entry;
-}
-
-export async function updateEntry(id: string, payload: EntryPayload): Promise<void> {
-  await db.entries.update(id, { ...payload, updatedAt: Date.now() });
+): Promise<void> {
+  await db.entries.put({ id, date, createdAt, updatedAt: Date.now(), ...payload });
 }
 
 export async function deleteEntry(id: string): Promise<void> {
