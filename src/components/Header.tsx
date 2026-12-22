@@ -33,23 +33,23 @@ function MoonIcon() {
 
 export function Header() {
   const { theme, toggle } = useTheme();
-  const next = theme === "dark" ? "claro" : "escuro";
+  const next = theme === "dark" ? "light" : "dark";
 
   return (
     <header className="site-header">
-      <nav className="site-nav" aria-label="Principal">
-        <Link to={`/dia/${todayKey()}`} className="brand">
+      <nav className="site-nav" aria-label="Main">
+        <Link to={`/day/${todayKey()}`} className="brand">
           Journal
         </Link>
         <div className="site-nav-links">
-          <NavLink to={`/dia/${todayKey()}`}>Hoje</NavLink>
-          <NavLink to="/todos">Todos os registros</NavLink>
+          <NavLink to={`/day/${todayKey()}`}>Today</NavLink>
+          <NavLink to="/all">All entries</NavLink>
           <button
             type="button"
             className="icon-button"
             onClick={toggle}
-            aria-label={`Ativar modo ${next}`}
-            title={`Modo ${next}`}
+            aria-label={`Switch to ${next} mode`}
+            title={`${next === "dark" ? "Dark" : "Light"} mode`}
           >
             {theme === "dark" ? <SunIcon /> : <MoonIcon />}
           </button>

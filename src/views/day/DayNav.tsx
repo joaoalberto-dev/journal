@@ -38,9 +38,9 @@ export function DayNav({ date, days, onNavigate }: DayNavProps) {
       <div className="day-stepper">
         <Link
           className="step-button"
-          to={`/dia/${addDays(date, -1)}`}
-          aria-label="Dia anterior"
-          title="Dia anterior (←)"
+          to={`/day/${addDays(date, -1)}`}
+          aria-label="Previous day"
+          title="Previous day (←)"
         >
           ‹
         </Link>
@@ -48,7 +48,7 @@ export function DayNav({ date, days, onNavigate }: DayNavProps) {
         <div className="day-title">
           <p className="day-eyebrow">{relative ?? "\u00a0"}</p>
           <h1>
-            <button type="button" className="day-title-button" onClick={openPicker} title="Escolher data">
+            <button type="button" className="day-title-button" onClick={openPicker} title="Pick a date">
               {formatLong(date)}
             </button>
           </h1>
@@ -57,7 +57,7 @@ export function DayNav({ date, days, onNavigate }: DayNavProps) {
             type="date"
             className="visually-hidden"
             tabIndex={-1}
-            aria-label="Ir para a data"
+            aria-label="Go to date"
             value={date}
             onChange={(e) => e.target.value && onNavigate(e.target.value)}
           />
@@ -65,9 +65,9 @@ export function DayNav({ date, days, onNavigate }: DayNavProps) {
 
         <Link
           className="step-button"
-          to={`/dia/${addDays(date, 1)}`}
-          aria-label="Próximo dia"
-          title="Próximo dia (→)"
+          to={`/day/${addDays(date, 1)}`}
+          aria-label="Next day"
+          title="Next day (→)"
         >
           ›
         </Link>
@@ -75,15 +75,15 @@ export function DayNav({ date, days, onNavigate }: DayNavProps) {
 
       <div className="day-jumps">
         {prevWritten ? (
-          <Link to={`/dia/${prevWritten}`} title="Registro anterior (Shift + ←)">
+          <Link to={`/day/${prevWritten}`} title="Previous entry (Shift + ←)">
             ← {formatDayMonth(prevWritten)}
           </Link>
         ) : (
           <span />
         )}
-        {date !== today && <Link to={`/dia/${today}`}>Hoje</Link>}
+        {date !== today && <Link to={`/day/${today}`}>Today</Link>}
         {nextWritten ? (
-          <Link to={`/dia/${nextWritten}`} title="Próximo registro (Shift + →)">
+          <Link to={`/day/${nextWritten}`} title="Next entry (Shift + →)">
             {formatDayMonth(nextWritten)} →
           </Link>
         ) : (

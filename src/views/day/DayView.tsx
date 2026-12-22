@@ -12,7 +12,7 @@ interface Draft {
   id: string;
   createdAt: number;
   autoFocus: boolean;
-  /** Explicitly asked for with "Novo bloco" (otherwise only shown on empty days). */
+  /** Explicitly asked for with "New entry" (otherwise only shown on empty days). */
   requested: boolean;
 }
 
@@ -27,11 +27,11 @@ export function DayView() {
   const { date } = useParams();
   const days = useDaysWithEntries() ?? NO_DAYS;
   const navigate = useNavigate();
-  const goTo = useCallback((d: DayKey) => navigate(`/dia/${d}`), [navigate]);
+  const goTo = useCallback((d: DayKey) => navigate(`/day/${d}`), [navigate]);
   // Lives outside the per-day subtree so it survives day changes.
   useDayShortcuts(isDayKey(date) ? date : undefined, days, goTo);
 
-  if (!isDayKey(date)) return <Navigate to={`/dia/${todayKey()}`} replace />;
+  if (!isDayKey(date)) return <Navigate to={`/day/${todayKey()}`} replace />;
   // Remount per day so drafts and editors never leak between days.
   return <Day key={date} date={date} days={days} onNavigate={goTo} />;
 }
@@ -95,7 +95,7 @@ function Day({ date, days, onNavigate }: DayProps) {
 
       {entries !== undefined && !draftVisible && (
         <button type="button" className="add-block" onClick={() => setDraft(newDraft(true, true))}>
-          <span aria-hidden="true">+</span> Novo bloco
+          <span aria-hidden="true">+</span> New entry
         </button>
       )}
     </main>

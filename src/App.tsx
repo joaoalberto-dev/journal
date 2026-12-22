@@ -10,7 +10,7 @@ import { AllView } from "./views/all/AllView";
 const DayView = lazy(() => import("./views/day/DayView").then((m) => ({ default: m.DayView })));
 
 function TodayRedirect() {
-  return <Navigate to={`/dia/${todayKey()}`} replace />;
+  return <Navigate to={`/day/${todayKey()}`} replace />;
 }
 
 export default function App() {
@@ -26,8 +26,8 @@ export default function App() {
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<TodayRedirect />} />
-          <Route path="/dia/:date" element={<DayView />} />
-          <Route path="/todos" element={<AllView />} />
+          <Route path="/day/:date" element={<DayView />} />
+          <Route path="/all" element={<AllView />} />
           <Route path="*" element={<TodayRedirect />} />
         </Routes>
       </Suspense>

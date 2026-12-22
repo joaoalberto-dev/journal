@@ -12,7 +12,7 @@ export function SyncControls() {
   if (state.status === "unsupported") {
     return (
       <p className="sync-note">
-        A sincronização com uma pasta do computador está disponível no Chrome e no Edge.
+        Syncing with a folder on your computer is available in Chrome and Edge.
       </p>
     );
   }
@@ -21,11 +21,11 @@ export function SyncControls() {
     return (
       <div className="sync">
         <p>
-          Sincronize com uma pasta do computador (por exemplo, no Dropbox ou iCloud Drive) para
-          manter uma cópia fora do navegador e usar o diário em outros dispositivos.
+          Sync with a folder on your computer (for example, in Dropbox or iCloud Drive) to keep a
+          copy outside the browser and use the journal on other devices.
         </p>
         <button type="button" className="text-button" onClick={connectFolder}>
-          Escolher pasta para sincronizar
+          Choose a folder to sync
         </button>
       </div>
     );
@@ -35,15 +35,15 @@ export function SyncControls() {
     return (
       <div className="sync">
         <p>
-          Sincronização com <strong>{state.folder}</strong> pausada: o navegador pede permissão de
-          novo.
+          Sync with <strong>{state.folder}</strong> is paused: the browser is asking for permission
+          again.
         </p>
         <div className="backup-actions">
           <button type="button" className="text-button" onClick={reconnectFolder}>
-            Permitir acesso
+            Allow access
           </button>
           <button type="button" className="text-button" onClick={disconnectFolder}>
-            Desconectar
+            Disconnect
           </button>
         </div>
       </div>
@@ -52,27 +52,27 @@ export function SyncControls() {
 
   const detail =
     state.status === "syncing"
-      ? "sincronizando…"
+      ? "syncing…"
       : state.status === "error"
         ? state.message
         : state.lastSync
-          ? `sincronizado às ${formatTime(state.lastSync)}`
+          ? `synced at ${formatTime(state.lastSync)}`
           : "";
 
   return (
     <div className="sync" data-status={state.status}>
       <p role="status">
-        Pasta de sincronização: <strong>{state.folder}</strong>
+        Sync folder: <strong>{state.folder}</strong>
         {detail && <> · {detail}</>}
       </p>
       <div className="backup-actions">
         {state.status === "error" && (
           <button type="button" className="text-button" onClick={reconnectFolder}>
-            Tentar de novo
+            Try again
           </button>
         )}
         <button type="button" className="text-button" onClick={disconnectFolder}>
-          Desconectar
+          Disconnect
         </button>
       </div>
     </div>

@@ -11,7 +11,7 @@ import {
 } from "../../lib/date";
 import "./calendar.css";
 
-const WEEKDAYS = ["D", "S", "T", "Q", "Q", "S", "S"];
+const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
 interface MonthCalendarProps {
   /** Days that have at least one entry. */
@@ -27,13 +27,13 @@ export function MonthCalendar({ written }: MonthCalendarProps) {
   const isCurrentMonth = month === monthOf(today);
 
   return (
-    <section className="calendar" aria-label="Calendário">
+    <section className="calendar" aria-label="Calendar">
       <header className="calendar-header">
         <button
           type="button"
           className="icon-button"
           onClick={() => setMonth(addMonths(month, -1))}
-          aria-label="Mês anterior"
+          aria-label="Previous month"
         >
           ‹
         </button>
@@ -41,13 +41,13 @@ export function MonthCalendar({ written }: MonthCalendarProps) {
           <h2>{formatMonthYear(month)}</h2>
           <p>
             {writtenThisMonth === 0
-              ? "Nenhum dia escrito"
-              : `${writtenThisMonth} ${writtenThisMonth === 1 ? "dia escrito" : "dias escritos"}`}
+              ? "No days written"
+              : `${writtenThisMonth} ${writtenThisMonth === 1 ? "day" : "days"} written`}
             {!isCurrentMonth && (
               <>
                 {" · "}
                 <button type="button" className="link-button" onClick={() => setMonth(monthOf(today))}>
-                  mês atual
+                  this month
                 </button>
               </>
             )}
@@ -57,7 +57,7 @@ export function MonthCalendar({ written }: MonthCalendarProps) {
           type="button"
           className="icon-button"
           onClick={() => setMonth(addMonths(month, 1))}
-          aria-label="Próximo mês"
+          aria-label="Next month"
         >
           ›
         </button>
@@ -80,12 +80,12 @@ export function MonthCalendar({ written }: MonthCalendarProps) {
                 <td key={j}>
                   {day && (
                     <Link
-                      to={`/dia/${day}`}
+                      to={`/day/${day}`}
                       className="calendar-day"
                       data-written={written.has(day) || undefined}
                       data-today={day === today || undefined}
                       data-future={day > today || undefined}
-                      aria-label={`${formatLong(day)}${written.has(day) ? ", com registro" : ""}`}
+                      aria-label={`${formatLong(day)}${written.has(day) ? ", has entries" : ""}`}
                     >
                       {Number(day.slice(8))}
                     </Link>

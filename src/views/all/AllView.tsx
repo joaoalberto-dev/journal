@@ -12,6 +12,8 @@ import "./all.css";
 
 const PAGE_SIZE = 20;
 
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
 interface DayGroup {
   date: DayKey;
   entries: Entry[];
@@ -29,7 +31,7 @@ function groupByDay(entries: Entry[]): DayGroup[] {
 
 export function AllView() {
   const entries = useAllEntries();
-  useDocumentTitle("Todos os registros");
+  useDocumentTitle("All entries");
   const [params, setParams] = useSearchParams();
   // The input owns the query; the URL mirrors it so searches survive reloads.
   const [query, setQuery] = useState(() => params.get("q") ?? "");
@@ -101,7 +103,7 @@ export function AllView() {
   return (
     <main className="page all">
       <header className="all-header">
-        <h1>Todos os registros</h1>
+        <h1>All entries</h1>
         <div className="search">
           <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
             <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -110,8 +112,8 @@ export function AllView() {
           <input
             ref={searchRef}
             type="search"
-            placeholder="Buscar nos registros…"
-            aria-label="Buscar nos registros"
+            placeholder="Search entries…"
+            aria-label="Search entries"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
@@ -122,9 +124,9 @@ export function AllView() {
           <p className="all-summary">
             {searching
               ? totalEntries === 0
-                ? "Nenhum resultado."
-                : `${totalEntries} ${totalEntries === 1 ? "bloco" : "blocos"} em ${groups.length} ${groups.length === 1 ? "dia" : "dias"}`
-              : `${groups.length} ${groups.length === 1 ? "dia" : "dias"} · ${totalEntries} ${totalEntries === 1 ? "bloco" : "blocos"}`}
+                ? "No results."
+                : `${plural(totalEntries, "entry", "entries")} in ${plural(groups.length, "day", "days")}`
+              : `${plural(groups.length, "day", "days")} · ${plural(totalEntries, "entry", "entries")}`}
           </p>
         )}
       </header>
@@ -133,8 +135,8 @@ export function AllView() {
 
       {entries && groups.length === 0 && !searching && (
         <div className="empty">
-          <p>Nenhum registro ainda.</p>
-          <Link to={`/dia/${todayKey()}`}>Escrever o primeiro →</Link>
+          <p>No entries yet.</p>
+          <Link to={`/day/${todayKey()}`}>Write the first one →</Link>
         </div>
       )}
 

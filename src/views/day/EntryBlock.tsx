@@ -62,7 +62,7 @@ export function EntryBlock({
   );
 
   const remove = () => {
-    if (empty.current || window.confirm("Excluir este bloco? Esta ação não pode ser desfeita.")) {
+    if (empty.current || window.confirm("Delete this entry? This cannot be undone.")) {
       removed.current = true;
       if (stored.current) void deleteEntry(id);
       onRemoved?.(id);
@@ -75,11 +75,11 @@ export function EntryBlock({
         {persisted ? (
           <time dateTime={new Date(createdAt).toISOString()}>{formatTime(createdAt)}</time>
         ) : (
-          <span>Novo bloco</span>
+          <span>New entry</span>
         )}
         {deletable && (
           <button type="button" className="text-button entry-block-delete" onClick={remove}>
-            Excluir
+            Delete
           </button>
         )}
       </header>

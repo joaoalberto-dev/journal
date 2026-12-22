@@ -17,7 +17,7 @@ export const DaySection = memo(function DaySection({ date, entries, terms }: Day
   return (
     <section className="day-section" aria-labelledby={`day-${date}`}>
       <h3 id={`day-${date}`} className="day-section-title">
-        <Link to={`/dia/${date}`}>
+        <Link to={`/day/${date}`}>
           <span className="day-section-date">{formatDayMonth(date)}</span>
           <span className="day-section-weekday">{relative ?? formatWeekday(date)}</span>
         </Link>
@@ -29,7 +29,7 @@ export const DaySection = memo(function DaySection({ date, entries, terms }: Day
             {formatTime(entry.createdAt)}
           </time>
           {searching ? (
-            <Link to={`/dia/${date}`} className="snippet">
+            <Link to={`/day/${date}`} className="snippet">
               {snippet(entry.text, terms).map((seg, i) =>
                 seg.hit ? <mark key={i}>{seg.text}</mark> : <span key={i}>{seg.text}</span>,
               )}

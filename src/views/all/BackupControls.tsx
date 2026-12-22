@@ -16,9 +16,9 @@ export function BackupControls() {
     try {
       const { importBackup } = await import("../../db/backup");
       const count = await importBackup(file);
-      setStatus(count === 1 ? "1 bloco importado." : `${count} blocos importados.`);
+      setStatus(count === 1 ? "1 entry imported." : `${count} entries imported.`);
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Não foi possível importar o arquivo.");
+      setStatus(err instanceof Error ? err.message : "Could not import the file.");
     } finally {
       if (fileRef.current) fileRef.current.value = "";
     }
@@ -27,13 +27,13 @@ export function BackupControls() {
   return (
     <footer className="backup">
       <SyncControls />
-      <p>Os registros ficam guardados neste navegador. Faça backups de vez em quando.</p>
+      <p>Entries are stored in this browser. Back them up every now and then.</p>
       <div className="backup-actions">
         <button type="button" className="text-button" onClick={onExport}>
-          Exportar backup
+          Export backup
         </button>
         <button type="button" className="text-button" onClick={() => fileRef.current?.click()}>
-          Importar backup
+          Import backup
         </button>
         <input
           ref={fileRef}
