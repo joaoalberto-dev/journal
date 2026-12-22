@@ -24,25 +24,24 @@
   padding-block: 2px;
 }
 
+/* BlockNote sizes headings through --level. */
 .editor [data-content-type="heading"] {
-  font-weight: 600;
+  font-weight: 600 !important;
+  padding-top: 0.6em;
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
 
 .editor [data-content-type="heading"][data-level="1"] {
-  font-size: 1.75em;
-  margin-top: 0.6em;
+  --level: 1.75em;
 }
 
 .editor [data-content-type="heading"][data-level="2"] {
-  font-size: 1.4em;
-  margin-top: 0.5em;
+  --level: 1.4em;
 }
 
 .editor [data-content-type="heading"][data-level="3"] {
-  font-size: 1.15em;
-  margin-top: 0.4em;
+  --level: 1.15em;
 }
 
 .editor [data-content-type="quote"] blockquote,
@@ -74,10 +73,10 @@
 
 @media (max-width: 760px) {
   .editor {
-    margin-inline: -24px;
+    margin-inline: -1rem;
   }
 
   .editor .bn-editor {
-    padding-inline: 24px;
+    padding-inline: 1rem;
   }
 }
