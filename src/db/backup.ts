@@ -1,25 +1,33 @@
 import { BlockNoteEditor, type PartialBlock } from "@blocknote/core";
 import { blocksToText } from "../lib/blockText";
 import { isDayKey, todayKey } from "../lib/date";
-import { db, type Entry } from "./db";
+import { db, type Entry, type Tombstone } from "./db";
+import { planMerge } from "./merge";
 
 const FORMAT = "journal-backup";
-const VERSION = 1;
+const VERSION = 2;
 
-interface Backup {
+type StoredEntry = Pick<Entry, "id" | "date" | "createdAt" | "updatedAt" | "content">;
+
+export interface Backup {
   format: typeof FORMAT;
   version: number;
   exportedAt: string;
-  entries: Pick<Entry, "id" | "date" | "createdAt" | "updatedAt" | "content">[];
+  entries: StoredEntry[];
+  /** Added in version 2. */
+  tombstones?: Tombstone[];
 }
 
-export async function exportBackup(): Promise<void> {
-  const entries = await db.entries.orderBy("[date+createdAt]").toArray();
-  const backup: Backup = {
+/** Snapshot of the database. Derived fields are rebuilt on import. */
+export async function createBackup(): Promise<Backup> {
+  const [entries, tombstones] = await Promise.all([
+    db.entries.orderBy("[date+createdAt]").toArray(),
+    db.tombstones.toArray(),
+  ]);
+  return {
     format: FORMAT,
     version: VERSION,
     exportedAt: new Date().toISOString(),
-    // Derived fields are rebuilt on import, so only the source is kept.
     entries: entries.map(({ id, date, createdAt, updatedAt, content }) => ({
       id,
       date,
@@ -27,17 +35,32 @@ export async function exportBackup(): Promise<void> {
       updatedAt,
       content,
     })),
+    tombstones,
   };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `journal-${todayKey()}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function isEntryLike(value: unknown): value is Backup["entries"][number] {
+export function serializeBackup(backup: Backup): string {
+  return JSON.stringify(backup, null, 2);
+}
+
+export function parseBackup(json: string): Backup {
+  const data = JSON.parse(json) as Partial<Backup>;
+  if (data.format !== FORMAT || !Array.isArray(data.entries)) {
+    throw new Error("Arquivo não reconhecido como backup do Journal.");
+  }
+  return {
+    format: FORMAT,
+    version: typeof data.version === "number" ? data.version : 1,
+    exportedAt: String(data.exportedAt ?? ""),
+    entries: data.entries.filter(isEntryLike).map((e) => ({
+      ...e,
+      updatedAt: typeof e.updatedAt === "number" ? e.updatedAt : e.createdAt,
+    })),
+    tombstones: Array.isArray(data.tombstones) ? data.tombstones.filter(isTombstoneLike) : [],
+  };
+}
+
+function isEntryLike(value: unknown): value is StoredEntry {
   if (typeof value !== "object" || value === null) return false;
   const e = value as Record<string, unknown>;
   return (
@@ -49,34 +72,58 @@ function isEntryLike(value: unknown): value is Backup["entries"][number] {
   );
 }
 
-/**
- * Merges a backup into the database. Entries with the same id are
- * replaced only when the backup copy is newer. Returns how many
- * entries were written.
- */
-export async function importBackup(file: File): Promise<number> {
-  const data = JSON.parse(await file.text()) as Partial<Backup>;
-  if (data.format !== FORMAT || !Array.isArray(data.entries)) {
-    throw new Error("Arquivo não reconhecido como backup do Journal.");
-  }
+function isTombstoneLike(value: unknown): value is Tombstone {
+  if (typeof value !== "object" || value === null) return false;
+  const t = value as Record<string, unknown>;
+  return typeof t.id === "string" && typeof t.deletedAt === "number";
+}
 
-  const editor = BlockNoteEditor.create();
-  const incoming: Entry[] = data.entries.filter(isEntryLike).map((e) => ({
-    id: e.id,
-    date: e.date,
-    createdAt: e.createdAt,
-    updatedAt: typeof e.updatedAt === "number" ? e.updatedAt : e.createdAt,
-    content: e.content,
-    text: blocksToText(e.content),
-    html: editor.blocksToHTMLLossy(e.content as PartialBlock[]),
-  }));
+let htmlEditor: BlockNoteEditor | undefined;
 
-  let written = 0;
-  await db.transaction("rw", db.entries, async () => {
-    const existing = await db.entries.bulkGet(incoming.map((e) => e.id));
-    const toWrite = incoming.filter((e, i) => !existing[i] || existing[i]!.updatedAt < e.updatedAt);
-    await db.entries.bulkPut(toWrite);
-    written = toWrite.length;
+/** Rebuilds the text and HTML projections from the stored document. */
+function hydrate(entry: StoredEntry): Entry {
+  htmlEditor ??= BlockNoteEditor.create();
+  return {
+    ...entry,
+    text: blocksToText(entry.content),
+    html: htmlEditor.blocksToHTMLLossy(entry.content as PartialBlock[]),
+  };
+}
+
+export interface MergeResult {
+  written: number;
+  removed: number;
+}
+
+/** Merges a backup into the database following the rules in merge.ts. */
+export async function mergeBackup(backup: Backup): Promise<MergeResult> {
+  return db.transaction("rw", db.entries, db.tombstones, async () => {
+    const [entries, tombstones] = await Promise.all([db.entries.toArray(), db.tombstones.toArray()]);
+    const plan = planMerge(
+      new Map(entries.map((e) => [e.id, e])),
+      new Map(tombstones.map((t) => [t.id, t.deletedAt])),
+      backup.entries,
+      backup.tombstones ?? [],
+    );
+    await db.entries.bulkPut(plan.put.map(hydrate));
+    await db.entries.bulkDelete(plan.remove);
+    await db.tombstones.bulkPut(plan.tombstones);
+    return { written: plan.put.length, removed: plan.remove.length };
   });
+}
+
+export async function exportBackup(): Promise<void> {
+  const blob = new Blob([serializeBackup(await createBackup())], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `journal-${todayKey()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Returns how many entries were written. */
+export async function importBackup(file: File): Promise<number> {
+  const { written } = await mergeBackup(parseBackup(await file.text()));
   return written;
 }
