@@ -14,6 +14,12 @@ conta, sem rede: os registros ficam no IndexedDB do próprio navegador.
 - **Salvamento automático** enquanto você escreve.
 - **Todos os registros** (`#/todos`) mostra tudo, do mais recente ao mais
   antigo, agrupado por mês e dia, com busca que ignora acentos e maiúsculas.
+  No topo, um **calendário do mês** marca os dias escritos; clique num dia
+  para abri-lo.
+- **Funciona offline e pode ser instalado** como aplicativo (no Chrome/Edge,
+  ícone de instalar na barra de endereço; no celular, "Adicionar à tela
+  inicial").
+- **Imagens** coladas ou enviadas ficam guardadas junto com o registro.
 
 ### Atalhos
 
@@ -27,11 +33,23 @@ conta, sem rede: os registros ficam no IndexedDB do próprio navegador.
 
 Clique na data do topo para escolher um dia no calendário.
 
+### Sincronizar com uma pasta
+
+No rodapé de Todos os registros, **Escolher pasta para sincronizar** liga o
+diário a uma pasta do computador (Chrome e Edge). O app mantém nela um arquivo
+`journal.json` e sincroniza nos dois sentidos: grava logo depois de cada
+mudança e relê a pasta ao voltar para a aba e a cada dois minutos. Se a pasta
+estiver no Dropbox, iCloud Drive, Google Drive ou Syncthing, o mesmo diário
+fica disponível em outros computadores. Exclusões também são sincronizadas.
+
+O navegador pode pedir a permissão de novo entre visitas; nesse caso aparece
+**Permitir acesso**.
+
 ### Backup
 
-Como tudo fica só no navegador, use **Exportar backup** (rodapé de Todos os
-registros) de tempos em tempos. **Importar backup** mescla o arquivo com os
-registros atuais, mantendo a versão mais recente de cada bloco.
+Use **Exportar backup** (rodapé de Todos os registros) de tempos em tempos.
+**Importar backup** mescla o arquivo com os registros atuais, mantendo a
+versão mais recente de cada bloco.
 
 ## Desenvolvimento
 
@@ -39,10 +57,17 @@ registros atuais, mantendo a versão mais recente de cada bloco.
 npm install
 npm run dev        # servidor de desenvolvimento
 npm test           # testes unitários (Vitest)
+npm run e2e        # testes de ponta a ponta (Playwright, no build de produção)
 npm run typecheck
 npm run lint       # oxlint
 npm run build      # gera dist/ estático
 ```
+
+Na primeira vez, instale o navegador dos testes com
+`npx playwright install --with-deps chromium`. Os testes de ponta a ponta
+cobrem desktop e celular (Pixel 7), incluindo backup, sincronização entre dois
+"dispositivos" e uso offline. O CI (`.github/workflows/ci.yml`) roda tudo a
+cada push.
 
 O `dist/` pode ser servido de qualquer host estático ou subcaminho: a
 aplicação usa rotas por hash e caminhos relativos.
@@ -86,6 +111,24 @@ seguinte.
 minúsculas), exigindo que todos os termos apareçam. Para um diário pessoal
 (milhares de blocos) isso responde instantaneamente e não exige um índice
 separado para manter.
+
+**Sincronização por pasta e exclusões.** A File System Access API dá acesso
+de leitura e escrita a uma pasta escolhida pelo usuário, sem servidor. O
+serviço de nuvem que já sincroniza aquela pasta faz o transporte entre
+dispositivos. A mesclagem é por bloco: vence a versão com `updatedAt` mais
+recente. Para que uma exclusão não seja desfeita por uma cópia antiga, cada
+exclusão vira uma *tombstone* (`{ id, deletedAt }`) que também é sincronizada;
+um bloco só volta se for editado depois de excluído. As regras ficam em uma
+função pura (`src/db/merge.ts`) com testes próprios. Rodadas de sincronização
+de várias abas são serializadas com a Web Locks API. Firefox e Safari ainda
+não oferecem essa API; neles o recurso aparece como indisponível e o backup
+manual continua valendo.
+
+**PWA.** Um service worker (Workbox, via `vite-plugin-pwa`) pré-carrega o app,
+o editor e a fonte latina, de modo que tudo funciona sem rede a partir da
+primeira visita. Dados de emoji de outros idiomas só são baixados se usados.
+Atualizações são aplicadas na visita seguinte, nunca recarregando a página
+enquanto você escreve.
 
 **Tipografia e tema.** [Literata](https://github.com/googlefonts/literata),
 uma serifa desenhada para leitura longa em tela, com eixo de tamanho óptico,
