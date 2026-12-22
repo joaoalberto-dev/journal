@@ -105,9 +105,10 @@ export async function mergeBackup(backup: Backup): Promise<MergeResult> {
       backup.entries,
       backup.tombstones ?? [],
     );
-    await db.entries.bulkPut(plan.put.map(hydrate));
-    await db.entries.bulkDelete(plan.remove);
-    await db.tombstones.bulkPut(plan.tombstones);
+    // Skip empty writes: every mutation wakes the folder sync up again.
+    if (plan.put.length) await db.entries.bulkPut(plan.put.map(hydrate));
+    if (plan.remove.length) await db.entries.bulkDelete(plan.remove);
+    if (plan.tombstones.length) await db.tombstones.bulkPut(plan.tombstones);
     return { written: plan.put.length, removed: plan.remove.length };
   });
 }
