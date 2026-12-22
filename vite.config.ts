@@ -28,6 +28,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Take control of the tab that installed it, so the very first
+        // visit is already usable offline.
+        clientsClaim: true,
         // Precache the app itself and the Latin font files.
         globPatterns: ["**/*.{js,css,html,svg,png}", "assets/literata-latin*.woff2"],
         // Emoji data for other languages is fetched only if ever needed.
