@@ -7,6 +7,7 @@ import { matches, parseQuery } from "../../lib/search";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { BackupControls } from "./BackupControls";
 import { DaySection } from "./DaySection";
+import { MonthCalendar } from "./MonthCalendar";
 import "./all.css";
 
 const PAGE_SIZE = 20;
@@ -41,10 +42,16 @@ export function AllView() {
   const sentinel = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const groups = useMemo(() => {
-    const visible = (entries ?? []).filter((e) => e.text.trim() || e.html.includes("<img"));
-    return groupByDay(searching ? visible.filter((e) => matches(e.text, terms)) : visible);
-  }, [entries, terms, searching]);
+  // Blocks left empty (e.g. cleared but not yet discarded) are not shown.
+  const visible = useMemo(
+    () => (entries ?? []).filter((e) => e.text.trim() || e.html.includes("<img")),
+    [entries],
+  );
+  const written = useMemo(() => new Set(visible.map((e) => e.date)), [visible]);
+  const groups = useMemo(
+    () => groupByDay(searching ? visible.filter((e) => matches(e.text, terms)) : visible),
+    [visible, terms, searching],
+  );
 
   const totalEntries = groups.reduce((n, g) => n + g.entries.length, 0);
   const shown = useMemo(
@@ -121,6 +128,8 @@ export function AllView() {
           </p>
         )}
       </header>
+
+      {entries && !searching && <MonthCalendar written={written} />}
 
       {entries && groups.length === 0 && !searching && (
         <div className="empty">
