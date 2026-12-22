@@ -11,7 +11,7 @@
 .editor .bn-default-styles {
   font-family: var(--font-serif);
   font-size: 1rem;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--text);
 }
 
@@ -21,7 +21,7 @@
 }
 
 .editor .bn-block-content {
-  padding-block: 2px;
+  padding-block: 5px;
 }
 
 /* BlockNote sizes headings through --level. */
