@@ -12,6 +12,20 @@ import { useTheme } from "../lib/theme";
 import { editorTheme } from "./editorTheme";
 
 const SAVE_DELAY_MS = 400;
+const MAX_FILE_BYTES = 8 * 1024 * 1024;
+
+/** Files are kept inline as data URLs: no server, and backups stay complete. */
+function readAsDataUrl(file: File): Promise<string> {
+  if (file.size > MAX_FILE_BYTES) {
+    return Promise.reject(new Error("Arquivo maior que 8 MB."));
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
 
 const dictionary = {
   ...pt,
@@ -37,6 +51,7 @@ export function Editor({ initialContent, autoFocus, onSave }: EditorProps) {
     initialContent:
       initialContent && initialContent.length > 0 ? (initialContent as PartialBlock[]) : undefined,
     trailingBlock: false,
+    uploadFile: readAsDataUrl,
   });
 
   // Keep the latest callback without re-subscribing.
