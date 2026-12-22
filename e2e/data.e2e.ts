@@ -5,11 +5,11 @@ import { openDay, writeInLastBlock } from "./helpers";
 test.describe("backup", () => {
   test("exports and imports into a fresh browser", async ({ page, browser }, testInfo) => {
     await openDay(page, "2026-05-01");
-    await writeInLastBlock(page, "Para o backup");
-    await page.goto("#/todos");
+    await writeInLastBlock(page, "For the backup");
+    await page.goto("#/all");
 
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Exportar backup" }).click();
+    await page.getByRole("button", { name: "Export backup" }).click();
     const path = testInfo.outputPath("backup.json");
     await (await download).saveAs(path);
     const backup = JSON.parse(await readFile(path, "utf8"));
@@ -19,8 +19,8 @@ test.describe("backup", () => {
     const fresh = await (await browser.newContext({ serviceWorkers: "block" })).newPage();
     await fresh.goto(page.url());
     await fresh.locator('.backup input[type="file"]').setInputFiles(path);
-    await expect(fresh.getByRole("status")).toHaveText("1 bloco importado.");
-    await expect(fresh.locator(".prose")).toHaveText("Para o backup");
+    await expect(fresh.getByRole("status")).toHaveText("1 entry imported.");
+    await expect(fresh.locator(".prose")).toHaveText("For the backup");
   });
 });
 
@@ -69,45 +69,45 @@ test.describe("folder sync", () => {
     // Device A writes and connects the folder.
     const a = await device();
     await openDay(a, "2026-06-01");
-    await writeInLastBlock(a, "Escrito em A");
-    await a.goto("#/todos");
-    await a.getByRole("button", { name: "Escolher pasta para sincronizar" }).click();
-    await expect(a.getByRole("status")).toContainText("sincronizado às");
+    await writeInLastBlock(a, "Written on A");
+    await a.goto("#/all");
+    await a.getByRole("button", { name: "Choose a folder to sync" }).click();
+    await expect(a.getByRole("status")).toContainText("synced at");
     expect(JSON.parse((await syncFile(a))!).entries).toHaveLength(1);
 
     // Later edits reach the folder on their own.
     await openDay(a, "2026-06-02");
-    await writeInLastBlock(a, "Mais um em A");
+    await writeInLastBlock(a, "Another one on A");
     await expect.poll(async () => JSON.parse((await syncFile(a))!).entries.length).toBe(2);
 
     // Device B has its own entry and receives A's file through the "cloud".
     const b = await device();
     await openDay(b, "2026-06-03");
-    await writeInLastBlock(b, "Escrito em B");
+    await writeInLastBlock(b, "Written on B");
     await putSyncFile(b, (await syncFile(a))!);
-    await b.goto("#/todos");
-    await b.getByRole("button", { name: "Escolher pasta para sincronizar" }).click();
-    await expect(b.locator(".all-summary")).toHaveText("3 dias · 3 blocos");
+    await b.goto("#/all");
+    await b.getByRole("button", { name: "Choose a folder to sync" }).click();
+    await expect(b.locator(".all-summary")).toHaveText("3 days · 3 entries");
 
     // B deletes A's first entry.
     await openDay(b, "2026-06-01");
     b.once("dialog", (d) => d.accept());
     const block = b.locator(".entry-block").first();
     await block.hover();
-    await block.getByRole("button", { name: "Excluir" }).click();
+    await block.getByRole("button", { name: "Delete" }).click();
     await expect
       .poll(async () => JSON.parse((await syncFile(b))!).tombstones.length)
       .toBe(1);
 
     // A picks up B's entry and the deletion when it regains focus.
     await putSyncFile(a, (await syncFile(b))!);
-    await a.goto("#/todos");
+    await a.goto("#/all");
     await a.evaluate(() => window.dispatchEvent(new Event("focus")));
-    await expect(a.locator(".all-summary")).toHaveText("2 dias · 2 blocos");
-    await expect(a.locator(".prose")).toHaveText(["Escrito em B", "Mais um em A"]);
+    await expect(a.locator(".all-summary")).toHaveText("2 days · 2 entries");
+    await expect(a.locator(".prose")).toHaveText(["Written on B", "Another one on A"]);
 
-    await a.getByRole("button", { name: "Desconectar" }).click();
-    await expect(a.getByRole("button", { name: "Escolher pasta para sincronizar" })).toBeVisible();
+    await a.getByRole("button", { name: "Disconnect" }).click();
+    await expect(a.getByRole("button", { name: "Choose a folder to sync" })).toBeVisible();
   });
 });
 
@@ -133,8 +133,8 @@ test.describe("offline", () => {
     // disturb other tests running in parallel in the same browser.
     await context.route("**/*", (route) => route.abort("internetdisconnected"));
     await page.reload();
-    await writeInLastBlock(page, "Sem internet");
-    await page.goto("#/todos");
-    await expect(page.locator(".prose")).toHaveText("Sem internet");
+    await writeInLastBlock(page, "No internet");
+    await page.goto("#/all");
+    await expect(page.locator(".prose")).toHaveText("No internet");
   });
 });

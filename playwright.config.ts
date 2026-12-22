@@ -12,7 +12,7 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: `http://${HOST}:${PORT}/`,
-    locale: "pt-BR",
+    locale: "en-US",
     // Each test gets fresh storage; the service worker only matters to the offline test.
     serviceWorkers: "block",
     trace: "retain-on-failure",

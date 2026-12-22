@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 /** Opens a day page and waits for its editor. */
 export async function openDay(page: Page, date?: string) {
-  await page.goto(date ? `#/dia/${date}` : "#/");
+  await page.goto(date ? `#/day/${date}` : "#/");
   await expect(page.locator(".bn-editor").first()).toBeVisible();
 }
 

@@ -4,9 +4,9 @@ import { leaveEditor, openDay, todayKey, writeInLastBlock } from "./helpers";
 test.describe("navigation", () => {
   test("steps one day at a time with buttons and arrow keys", async ({ page }) => {
     await openDay(page, "2026-01-01");
-    await page.getByRole("link", { name: "Dia anterior" }).click();
+    await page.getByRole("link", { name: "Previous day" }).click();
     await expect(page).toHaveURL(/2025-12-31$/);
-    await page.getByRole("link", { name: "Próximo dia" }).click();
+    await page.getByRole("link", { name: "Next day" }).click();
     await expect(page).toHaveURL(/2026-01-01$/);
 
     await leaveEditor(page);
@@ -27,9 +27,9 @@ test.describe("navigation", () => {
 
   test("Shift + arrows jump between written days", async ({ page }) => {
     await openDay(page, "2026-02-01");
-    await writeInLastBlock(page, "primeiro");
+    await writeInLastBlock(page, "first");
     await openDay(page, "2026-02-20");
-    await writeInLastBlock(page, "segundo");
+    await writeInLastBlock(page, "second");
 
     await openDay(page, "2026-02-10");
     await leaveEditor(page);
@@ -37,7 +37,7 @@ test.describe("navigation", () => {
     await expect(page).toHaveURL(/2026-02-01$/);
     await page.keyboard.press("Shift+ArrowRight");
     await expect(page).toHaveURL(/2026-02-20$/);
-    await expect(page.getByRole("link", { name: /1 de fevereiro/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /February 1/ })).toBeVisible();
   });
 
   test("T and the brand go to today", async ({ page }) => {
@@ -47,21 +47,21 @@ test.describe("navigation", () => {
     await page.keyboard.press("t");
     await expect(page).toHaveURL(new RegExp(`${today}$`));
 
-    await page.goto("#/todos");
+    await page.goto("#/all");
     await page.getByRole("link", { name: "Journal" }).click();
     await expect(page).toHaveURL(new RegExp(`${today}$`));
   });
 
   test("picks a date from the calendar input", async ({ page }) => {
     await openDay(page, "2026-01-01");
-    await page.getByLabel("Ir para a data").fill("2026-07-04");
+    await page.getByLabel("Go to date").fill("2026-07-04");
     await expect(page).toHaveURL(/2026-07-04$/);
-    await expect(page.locator(".day-title h1")).toHaveText("Sábado, 4 de julho de 2026");
+    await expect(page.locator(".day-title h1")).toHaveText("Saturday, July 4, 2026");
   });
 
   test("redirects invalid dates to today", async ({ page }) => {
     const today = await todayKey(page);
-    await page.goto("#/dia/2026-02-31");
+    await page.goto("#/day/2026-02-31");
     await expect(page).toHaveURL(new RegExp(`${today}$`));
   });
 });
