@@ -35,16 +35,19 @@ export function EntryBlock({
   const stored = useRef(persisted);
   const empty = useRef(!initialContent || isEmptyDocument(initialContent));
   const removed = useRef(false);
+  // A draft's time is when writing starts, not when it was opened.
+  const createdAtRef = useRef(createdAt);
 
   const onSave = useCallback(
     (payload: EntryPayload) => {
       if (removed.current) return;
       empty.current = isEmptyDocument(payload.content);
       if (!stored.current && empty.current) return;
+      if (!stored.current) createdAtRef.current = Date.now();
       stored.current = true;
-      void saveEntry(id, date, createdAt, payload);
+      void saveEntry(id, date, createdAtRef.current, payload);
     },
-    [id, date, createdAt],
+    [id, date],
   );
 
   // A block cleared out and left behind is discarded. Deferred so the
@@ -69,7 +72,11 @@ export function EntryBlock({
   return (
     <article className="entry-block">
       <header className="entry-block-meta">
-        <time dateTime={new Date(createdAt).toISOString()}>{formatTime(createdAt)}</time>
+        {persisted ? (
+          <time dateTime={new Date(createdAt).toISOString()}>{formatTime(createdAt)}</time>
+        ) : (
+          <span>Novo bloco</span>
+        )}
         {deletable && (
           <button type="button" className="text-button entry-block-delete" onClick={remove}>
             Excluir
