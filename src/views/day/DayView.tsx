@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useDayEntries, useDaysWithEntries } from "../../db/entries";
 import { isDayKey, todayKey, type DayKey } from "../../lib/date";
@@ -10,12 +10,15 @@ interface Draft {
   id: string;
   createdAt: number;
   autoFocus: boolean;
+  /** Explicitly asked for with "Novo bloco" (otherwise only shown on empty days). */
+  requested: boolean;
 }
 
-const newDraft = (autoFocus: boolean): Draft => ({
+const newDraft = (autoFocus: boolean, requested = false): Draft => ({
   id: crypto.randomUUID(),
   createdAt: Date.now(),
   autoFocus,
+  requested,
 });
 
 export function DayView() {
@@ -29,12 +32,10 @@ function Day({ date }: { date: DayKey }) {
   const entries = useDayEntries(date);
   const days = useDaysWithEntries();
   const navigate = useNavigate();
-  const [draft, setDraft] = useState<Draft | null>(null);
-
-  // An empty day always offers a block to start writing in.
-  useEffect(() => {
-    if (entries && entries.length === 0 && !draft) setDraft(newDraft(date === todayKey()));
-  }, [entries, draft, date]);
+  // There is always a draft ready; it is shown on empty days or on request.
+  const [draft, setDraft] = useState<Draft>(() => newDraft(date === todayKey()));
+  const draftSaved = entries?.some((e) => e.id === draft.id) ?? false;
+  const draftVisible = entries !== undefined && !draftSaved && (draft.requested || entries.length === 0);
 
   const blocks = useMemo(() => {
     if (!entries) return [];
@@ -45,17 +46,15 @@ function Day({ date }: { date: DayKey }) {
       persisted: true,
       autoFocus: false,
     }));
-    if (draft && !entries.some((e) => e.id === draft.id)) {
+    if (draftVisible) {
       list.push({ ...draft, content: undefined, persisted: false });
-    } else if (draft) {
+    } else {
       // Keep focus on the block that was a draft a moment ago.
       const item = list.find((b) => b.id === draft.id);
       if (item) item.autoFocus = draft.autoFocus;
     }
     return list;
-  }, [entries, draft]);
-
-  const draftPending = draft !== null && !entries?.some((e) => e.id === draft.id);
+  }, [entries, draft, draftVisible]);
 
   return (
     <main className="page day">
@@ -73,14 +72,14 @@ function Day({ date }: { date: DayKey }) {
               persisted={b.persisted}
               autoFocus={b.autoFocus}
               deletable={b.persisted || blocks.length > 1}
-              onRemoved={(id) => draft?.id === id && setDraft(null)}
+              onRemoved={(id) => draft.id === id && setDraft(newDraft(false))}
             />
           ))}
         </div>
       )}
 
-      {entries !== undefined && !draftPending && (
-        <button type="button" className="add-block" onClick={() => setDraft(newDraft(true))}>
+      {entries !== undefined && !draftVisible && (
+        <button type="button" className="add-block" onClick={() => setDraft(newDraft(true, true))}>
           <span aria-hidden="true">+</span> Novo bloco
         </button>
       )}
