@@ -4,6 +4,7 @@ import type { Entry } from "../../db/db";
 import { useAllEntries } from "../../db/entries";
 import { formatMonthYear, todayKey, type DayKey } from "../../lib/date";
 import { matches, parseQuery } from "../../lib/search";
+import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { BackupControls } from "./BackupControls";
 import { DaySection } from "./DaySection";
 import "./all.css";
@@ -27,6 +28,7 @@ function groupByDay(entries: Entry[]): DayGroup[] {
 
 export function AllView() {
   const entries = useAllEntries();
+  useDocumentTitle("Todos os registros");
   const [params, setParams] = useSearchParams();
   // The input owns the query; the URL mirrors it so searches survive reloads.
   const [query, setQuery] = useState(() => params.get("q") ?? "");

@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useDayEntries, useDaysWithEntries } from "../../db/entries";
-import { isDayKey, todayKey, type DayKey } from "../../lib/date";
+import { formatLong, isDayKey, todayKey, type DayKey } from "../../lib/date";
+import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { DayNav } from "./DayNav";
 import { EntryBlock } from "./EntryBlock";
 import "./day.css";
@@ -32,6 +33,7 @@ function Day({ date }: { date: DayKey }) {
   const entries = useDayEntries(date);
   const days = useDaysWithEntries();
   const navigate = useNavigate();
+  useDocumentTitle(formatLong(date));
   // There is always a draft ready; it is shown on empty days or on request.
   const [draft, setDraft] = useState<Draft>(() => newDraft(date === todayKey()));
   const draftSaved = entries?.some((e) => e.id === draft.id) ?? false;
