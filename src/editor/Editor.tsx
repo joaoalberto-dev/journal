@@ -3,7 +3,7 @@ import "./editor.css";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { PartialBlock } from "@blocknote/core";
-import { pt } from "@blocknote/core/locales";
+import { en } from "@blocknote/core/locales";
 import { BlockNoteView } from "@blocknote/mantine";
 import { useCreateBlockNote } from "@blocknote/react";
 import type { EntryPayload } from "../db/entries";
@@ -17,7 +17,7 @@ const MAX_FILE_BYTES = 8 * 1024 * 1024;
 /** Files are kept inline as data URLs: no server, and backups stay complete. */
 function readAsDataUrl(file: File): Promise<string> {
   if (file.size > MAX_FILE_BYTES) {
-    return Promise.reject(new Error("Arquivo maior que 8 MB."));
+    return Promise.reject(new Error("File is larger than 8 MB."));
   }
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -28,11 +28,11 @@ function readAsDataUrl(file: File): Promise<string> {
 }
 
 const dictionary = {
-  ...pt,
+  ...en,
   placeholders: {
-    ...pt.placeholders,
-    emptyDocument: "Escreva algo, ou digite “/” para comandos…",
-    default: "Digite “/” para comandos",
+    ...en.placeholders,
+    emptyDocument: "Write something, or type “/” for commands…",
+    default: "Type “/” for commands",
   },
 };
 

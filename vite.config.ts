@@ -14,8 +14,8 @@ export default defineConfig({
       manifest: {
         name: "Journal",
         short_name: "Journal",
-        description: "Um diário pessoal minimalista que roda no navegador.",
-        lang: "pt-BR",
+        description: "A minimalist personal journal that runs in your browser.",
+        lang: "en",
         start_url: "./",
         scope: "./",
         display: "standalone",
@@ -33,9 +33,9 @@ export default defineConfig({
         clientsClaim: true,
         // Precache the app itself and the Latin font files.
         globPatterns: ["**/*.{js,css,html,svg,png}", "assets/literata-latin*.woff2"],
-        // Emoji data for other languages is fetched only if ever needed.
-        // (every two-letter locale chunk except pt).
-        globIgnores: ["assets/[a-oq-z][a-z]-*.js", "assets/p[a-su-z]-*.js"],
+        // Emoji data for other languages is fetched only if ever needed
+        // (every two-letter locale chunk except en).
+        globIgnores: ["assets/[a-df-z][a-z]-*.js", "assets/e[a-mo-z]-*.js"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: "index.html",
         runtimeCaching: [

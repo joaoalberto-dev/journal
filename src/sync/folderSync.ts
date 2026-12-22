@@ -59,10 +59,10 @@ export async function syncNow(): Promise<void> {
   } catch (err) {
     const message =
       err instanceof DOMException && err.name === "NotAllowedError"
-        ? "Permissão de acesso à pasta perdida."
+        ? "Access to the folder was lost."
         : err instanceof Error
           ? err.message
-          : "Falha ao sincronizar.";
+          : "Sync failed.";
     if (active?.handle === handle) setSyncState({ status: "error", folder: handle.name, message, lastSync });
   } finally {
     running = false;

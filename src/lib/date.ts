@@ -33,7 +33,7 @@ export function addDays(key: DayKey, amount: number): DayKey {
   return toDayKey(date);
 }
 
-const LOCALE = "pt-BR";
+const LOCALE = "en-US";
 
 const longFormatter = new Intl.DateTimeFormat(LOCALE, {
   weekday: "long",
@@ -63,12 +63,12 @@ export const formatDayMonth = (key: DayKey) => dayMonthFormatter.format(fromDayK
 export const formatMonthYear = (key: DayKey) => capitalize(monthYearFormatter.format(fromDayKey(key)));
 export const formatTime = (timestamp: number) => timeFormatter.format(new Date(timestamp));
 
-/** A human label relative to today: "Hoje", "Ontem", "Amanhã" or null. */
+/** A human label relative to today: "Today", "Yesterday", "Tomorrow" or null. */
 export function relativeLabel(key: DayKey): string | null {
   const today = todayKey();
-  if (key === today) return "Hoje";
-  if (key === addDays(today, -1)) return "Ontem";
-  if (key === addDays(today, 1)) return "Amanhã";
+  if (key === today) return "Today";
+  if (key === addDays(today, -1)) return "Yesterday";
+  if (key === addDays(today, 1)) return "Tomorrow";
   return null;
 }
 

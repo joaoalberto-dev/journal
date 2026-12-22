@@ -46,7 +46,7 @@ export function serializeBackup(backup: Backup): string {
 export function parseBackup(json: string): Backup {
   const data = JSON.parse(json) as Partial<Backup>;
   if (data.format !== FORMAT || !Array.isArray(data.entries)) {
-    throw new Error("Arquivo não reconhecido como backup do Journal.");
+    throw new Error("This file is not a Journal backup.");
   }
   return {
     format: FORMAT,
