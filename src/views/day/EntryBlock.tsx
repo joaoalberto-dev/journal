@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { deleteEntry, saveEntry, type EntryPayload } from "../../db/entries";
-import { Editor, isEmptyDocument } from "../../editor/Editor";
+import { Editor } from "../../editor/Editor";
+import { isEmptyDocument } from "../../lib/blockText";
 import { formatTime, type DayKey } from "../../lib/date";
 
 interface EntryBlockProps {

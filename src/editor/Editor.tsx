@@ -1,7 +1,7 @@
 import "@blocknote/mantine/style.css";
 import "./editor.css";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { PartialBlock } from "@blocknote/core";
 import { pt } from "@blocknote/core/locales";
 import { BlockNoteView } from "@blocknote/mantine";
@@ -29,17 +29,6 @@ interface EditorProps {
   onSave: (payload: EntryPayload) => void;
 }
 
-export function isEmptyDocument(blocks: unknown[]): boolean {
-  return blocks.every((b) => {
-    const block = b as { type?: string; content?: unknown; children?: unknown[] };
-    return (
-      block.type === "paragraph" &&
-      (!Array.isArray(block.content) || block.content.length === 0) &&
-      (!block.children || block.children.length === 0)
-    );
-  });
-}
-
 export function Editor({ initialContent, autoFocus, onSave }: EditorProps) {
   const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -52,7 +41,9 @@ export function Editor({ initialContent, autoFocus, onSave }: EditorProps) {
 
   // Keep the latest callback without re-subscribing.
   const onSaveRef = useRef(onSave);
-  onSaveRef.current = onSave;
+  useLayoutEffect(() => {
+    onSaveRef.current = onSave;
+  });
 
   const timer = useRef<number | undefined>(undefined);
   const dirty = useRef(false);

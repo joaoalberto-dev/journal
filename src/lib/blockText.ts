@@ -44,3 +44,15 @@ export function blocksToText(blocks: unknown[]): string {
   collect(blocks, lines);
   return lines.join("\n").trim();
 }
+
+/** True when the document holds nothing but empty paragraphs. */
+export function isEmptyDocument(blocks: unknown[]): boolean {
+  return blocks.every((b) => {
+    const block = b as { type?: string; content?: unknown; children?: unknown[] };
+    return (
+      block.type === "paragraph" &&
+      (!Array.isArray(block.content) || block.content.length === 0) &&
+      (!block.children || block.children.length === 0)
+    );
+  });
+}
