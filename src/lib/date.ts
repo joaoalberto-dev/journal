@@ -71,3 +71,30 @@ export function relativeLabel(key: DayKey): string | null {
   if (key === addDays(today, 1)) return "Amanhã";
   return null;
 }
+
+/** A month is identified by the key of its first day (YYYY-MM-01). */
+export function monthOf(key: DayKey): DayKey {
+  return `${key.slice(0, 7)}-01`;
+}
+
+export function addMonths(monthKey: DayKey, amount: number): DayKey {
+  const [y, m] = monthKey.split("-").map(Number);
+  return toDayKey(new Date(y, m - 1 + amount, 1, 12));
+}
+
+/**
+ * Weeks of a month for a calendar grid starting on Sunday.
+ * Cells outside the month are null.
+ */
+export function monthGrid(monthKey: DayKey): (DayKey | null)[][] {
+  const first = fromDayKey(monthOf(monthKey));
+  const year = first.getFullYear();
+  const month = first.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells: (DayKey | null)[] = Array(first.getDay()).fill(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(toDayKey(new Date(year, month, d, 12)));
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks: (DayKey | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return weeks;
+}
