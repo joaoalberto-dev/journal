@@ -5,6 +5,9 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f6f1" />
+    <meta name="description" content="Um diário pessoal minimalista que roda no navegador." />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>Journal</title>
     <script>
       // Apply the saved theme before first paint to avoid a flash.
@@ -15,6 +18,9 @@
             t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           }
           document.documentElement.dataset.theme = t;
+          if (t === "dark") {
+            document.querySelector('meta[name="theme-color"]').content = "#1c1b19";
+          }
         } catch (e) {}
       })();
     </script>

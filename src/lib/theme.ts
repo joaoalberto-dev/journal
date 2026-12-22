@@ -15,8 +15,12 @@ function resolve(): ThemeName {
   return readStored() ?? (media.matches ? "dark" : "light");
 }
 
+const THEME_COLORS: Record<ThemeName, string> = { light: "#f8f6f1", dark: "#1c1b19" };
+
 function apply() {
-  document.documentElement.dataset.theme = resolve();
+  const theme = resolve();
+  document.documentElement.dataset.theme = theme;
+  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[theme]);
   listeners.forEach((l) => l());
 }
 
