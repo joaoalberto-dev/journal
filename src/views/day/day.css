@@ -1,9 +1,3 @@
-.page {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 2.5rem 1.5rem 6rem;
-}
-
 .day-header {
   margin-bottom: 2.5rem;
 }
@@ -106,21 +100,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.text-button {
-  padding: 0.1rem 0.4rem;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  font-size: inherit;
-  color: var(--text-faint);
-  cursor: pointer;
-}
-
-.text-button:hover {
-  background: var(--bg-hover);
-  color: var(--text);
-}
-
 .entry-block-delete {
   opacity: 0;
   transition: opacity 0.15s;
@@ -167,10 +146,6 @@
 }
 
 @media (max-width: 520px) {
-  .page {
-    padding: 1.75rem 1rem 5rem;
-  }
-
   .day-title h1 {
     font-size: 1.3rem;
   }
