@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useDayEntries, useDaysWithEntries } from "../../db/entries";
 import { formatLong, isDayKey, todayKey, type DayKey } from "../../lib/date";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { DayNav } from "./DayNav";
 import { EntryBlock } from "./EntryBlock";
+import { useDayShortcuts } from "./useDayShortcuts";
 import "./day.css";
 
 interface Draft {
@@ -24,15 +25,27 @@ const newDraft = (autoFocus: boolean, requested = false): Draft => ({
 
 export function DayView() {
   const { date } = useParams();
+  const days = useDaysWithEntries() ?? NO_DAYS;
+  const navigate = useNavigate();
+  const goTo = useCallback((d: DayKey) => navigate(`/dia/${d}`), [navigate]);
+  // Lives outside the per-day subtree so it survives day changes.
+  useDayShortcuts(isDayKey(date) ? date : undefined, days, goTo);
+
   if (!isDayKey(date)) return <Navigate to={`/dia/${todayKey()}`} replace />;
   // Remount per day so drafts and editors never leak between days.
-  return <Day key={date} date={date} />;
+  return <Day key={date} date={date} days={days} onNavigate={goTo} />;
 }
 
-function Day({ date }: { date: DayKey }) {
+const NO_DAYS: DayKey[] = [];
+
+interface DayProps {
+  date: DayKey;
+  days: DayKey[];
+  onNavigate: (date: DayKey) => void;
+}
+
+function Day({ date, days, onNavigate }: DayProps) {
   const entries = useDayEntries(date);
-  const days = useDaysWithEntries();
-  const navigate = useNavigate();
   useDocumentTitle(formatLong(date));
   // There is always a draft ready; it is shown on empty days or on request.
   const [draft, setDraft] = useState<Draft>(() => newDraft(date === todayKey()));
@@ -60,7 +73,7 @@ function Day({ date }: { date: DayKey }) {
 
   return (
     <main className="page day">
-      <DayNav date={date} days={days ?? []} onNavigate={(d) => navigate(`/dia/${d}`)} />
+      <DayNav date={date} days={days} onNavigate={onNavigate} />
 
       {entries === undefined ? null : (
         <div className="entry-list">

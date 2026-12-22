@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Link } from "react-router";
 import {
   addDays,
@@ -16,39 +16,12 @@ interface DayNavProps {
   onNavigate: (date: DayKey) => void;
 }
 
-function isTyping(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
-}
-
 export function DayNav({ date, days, onNavigate }: DayNavProps) {
   const pickerRef = useRef<HTMLInputElement>(null);
   const today = todayKey();
   const relative = relativeLabel(date);
-  const prevWritten = [...days].reverse().find((d) => d < date);
+  const prevWritten = days.findLast((d) => d < date);
   const nextWritten = days.find((d) => d > date);
-
-  // ← / → move one day; Shift jumps to the nearest written day; T is today.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      // Esc leaves the editor so the arrow keys navigate again.
-      if (e.key === "Escape" && !e.defaultPrevented && e.target instanceof HTMLElement && e.target.isContentEditable) {
-        e.target.blur();
-        return;
-      }
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
-      let target: DayKey | undefined;
-      if (e.key === "ArrowLeft") target = e.shiftKey ? prevWritten : addDays(date, -1);
-      else if (e.key === "ArrowRight") target = e.shiftKey ? nextWritten : addDays(date, 1);
-      else if (e.key.toLowerCase() === "t" && !e.shiftKey) target = today;
-      if (target && target !== date) {
-        e.preventDefault();
-        onNavigate(target);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [date, prevWritten, nextWritten, today, onNavigate]);
 
   const openPicker = () => {
     const input = pickerRef.current;
