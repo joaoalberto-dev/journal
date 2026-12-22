@@ -1,0 +1,83 @@
+/*
+ * The BlockNote editor reserves horizontal room for its side menu
+ * (drag handle and "+" button). Pull it outward so the text column
+ * stays aligned with the rest of the page.
+ */
+.editor {
+  margin-inline: -54px;
+}
+
+.editor .bn-container,
+.editor .bn-default-styles {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.editor .bn-editor {
+  padding-inline: 54px;
+  background: transparent;
+}
+
+.editor .bn-block-content {
+  padding-block: 2px;
+}
+
+.editor [data-content-type="heading"] {
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.editor [data-content-type="heading"][data-level="1"] {
+  font-size: 1.75em;
+  margin-top: 0.6em;
+}
+
+.editor [data-content-type="heading"][data-level="2"] {
+  font-size: 1.4em;
+  margin-top: 0.5em;
+}
+
+.editor [data-content-type="heading"][data-level="3"] {
+  font-size: 1.15em;
+  margin-top: 0.4em;
+}
+
+.editor [data-content-type="quote"] blockquote,
+.editor [data-content-type="quote"] {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.editor code,
+.editor pre {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.editor a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* Menus and toolbars: serif text, quiet borders. */
+.bn-mantine .bn-toolbar,
+.bn-mantine .bn-suggestion-menu,
+.bn-mantine .mantine-Menu-dropdown,
+.bn-mantine .mantine-Popover-dropdown {
+  font-family: var(--font-serif);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 760px) {
+  .editor {
+    margin-inline: -24px;
+  }
+
+  .editor .bn-editor {
+    padding-inline: 24px;
+  }
+}
