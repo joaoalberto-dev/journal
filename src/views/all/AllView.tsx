@@ -28,7 +28,8 @@ function groupByDay(entries: Entry[]): DayGroup[] {
 export function AllView() {
   const entries = useAllEntries();
   const [params, setParams] = useSearchParams();
-  const query = params.get("q") ?? "";
+  // The input owns the query; the URL mirrors it so searches survive reloads.
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
   const deferredQuery = useDeferredValue(query);
   const terms = useMemo(() => parseQuery(deferredQuery), [deferredQuery]);
   const searching = terms.length > 0;
@@ -66,6 +67,14 @@ export function AllView() {
     return () => observer.disconnect();
   }, [deferredQuery, limit, shown.length, groups.length]);
 
+  useEffect(() => {
+    if ((params.get("q") ?? "") === deferredQuery) return;
+    const next = new URLSearchParams(params);
+    if (deferredQuery) next.set("q", deferredQuery);
+    else next.delete("q");
+    setParams(next, { replace: true });
+  }, [deferredQuery, params, setParams]);
+
   // "/" focuses the search field.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -79,12 +88,6 @@ export function AllView() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const setQuery = (value: string) => {
-    const next = new URLSearchParams(params);
-    if (value) next.set("q", value);
-    else next.delete("q");
-    setParams(next, { replace: true });
-  };
 
   return (
     <main className="page all">
