@@ -1,138 +1,130 @@
 # Journal
 
-Um diário pessoal minimalista que roda 100% no navegador. Sem servidor, sem
-conta, sem rede: os registros ficam no IndexedDB do próprio navegador.
+A minimalist personal journal that runs entirely in the browser. No server,
+no account, no network: entries live in the browser's own IndexedDB.
 
-## Uso
+## Usage
 
-- **Um dia, um registro.** Cada dia tem sua página (`#/dia/AAAA-MM-DD`).
-  Dentro do dia, cada sessão de escrita é um **bloco de inserção** com o
-  horário em que começou. Use **+ Novo bloco** para começar outro.
-- **Editor no estilo Notion.** Digite `/` para o menu de blocos, selecione
-  texto para a barra de formatação, arraste blocos pela alça `⠿`, e use os
-  atalhos de markdown (`#`, `-`, `1.`, `[]`, `>`, `` ``` ``).
-- **Salvamento automático** enquanto você escreve.
-- **Todos os registros** (`#/todos`) mostra tudo, do mais recente ao mais
-  antigo, agrupado por mês e dia, com busca que ignora acentos e maiúsculas.
-  No topo, um **calendário do mês** marca os dias escritos; clique num dia
-  para abri-lo.
-- **Funciona offline e pode ser instalado** como aplicativo (no Chrome/Edge,
-  ícone de instalar na barra de endereço; no celular, "Adicionar à tela
-  inicial").
-- **Imagens** coladas ou enviadas ficam guardadas junto com o registro.
+- **One day, one record.** Every day has its own page (`#/day/YYYY-MM-DD`).
+  Within a day, each writing session is an **entry** stamped with the time it
+  started. Use **+ New entry** to start another one.
+- **Notion-style editor.** Type `/` for the block menu, select text for the
+  formatting toolbar, drag blocks by the `⠿` handle, and use markdown
+  shortcuts (`#`, `-`, `1.`, `[]`, `>`, `` ``` ``).
+- **Autosave** while you type.
+- **All entries** (`#/all`) shows everything, newest first, grouped by month
+  and day, with search that ignores accents and case. At the top, a **month
+  calendar** marks the days you wrote; click a day to open it.
+- **Works offline and can be installed** as an app (in Chrome/Edge, the
+  install icon in the address bar; on a phone, "Add to Home Screen").
+- **Images** that you paste or upload are stored with the entry.
 
-### Atalhos
+### Shortcuts
 
-| Tecla             | Ação                                 |
-| ----------------- | ------------------------------------ |
-| `←` / `→`         | Dia anterior / próximo               |
-| `Shift` + `←`/`→` | Dia anterior / próximo com registros |
-| `T`               | Hoje                                 |
-| `Esc`             | Sair do editor (libera as setas)     |
-| `/`               | Focar a busca (em Todos os registros) |
+| Key               | Action                              |
+| ----------------- | ----------------------------------- |
+| `←` / `→`         | Previous / next day                 |
+| `Shift` + `←`/`→` | Previous / next day with entries    |
+| `T`               | Today                               |
+| `Esc`             | Leave the editor (frees the arrows) |
+| `/`               | Focus search (in All entries)       |
 
-Clique na data do topo para escolher um dia no calendário.
+Click the date at the top to pick a day from a calendar.
 
-### Sincronizar com uma pasta
+### Sync with a folder
 
-No rodapé de Todos os registros, **Escolher pasta para sincronizar** liga o
-diário a uma pasta do computador (Chrome e Edge). O app mantém nela um arquivo
-`journal.json` e sincroniza nos dois sentidos: grava logo depois de cada
-mudança e relê a pasta ao voltar para a aba e a cada dois minutos. Se a pasta
-estiver no Dropbox, iCloud Drive, Google Drive ou Syncthing, o mesmo diário
-fica disponível em outros computadores. Exclusões também são sincronizadas.
+At the bottom of All entries, **Choose a folder to sync** links the journal to
+a folder on your computer (Chrome and Edge). The app keeps a `journal.json`
+file there and syncs both ways: it writes right after each change, and re-reads
+the folder when you return to the tab and every two minutes. If the folder is
+in Dropbox, iCloud Drive, Google Drive or Syncthing, the same journal is
+available on other computers. Deletions sync too.
 
-O navegador pode pedir a permissão de novo entre visitas; nesse caso aparece
-**Permitir acesso**.
+The browser may ask for permission again between visits; when it does,
+**Allow access** appears.
 
 ### Backup
 
-Use **Exportar backup** (rodapé de Todos os registros) de tempos em tempos.
-**Importar backup** mescla o arquivo com os registros atuais, mantendo a
-versão mais recente de cada bloco.
+Use **Export backup** (bottom of All entries) every now and then. **Import
+backup** merges the file with your current entries, keeping the most recent
+version of each one.
 
-## Desenvolvimento
+## Development
 
 ```sh
 npm install
-npm run dev        # servidor de desenvolvimento
-npm test           # testes unitários (Vitest)
-npm run e2e        # testes de ponta a ponta (Playwright, no build de produção)
+npm run dev        # development server
+npm test           # unit tests (Vitest)
+npm run e2e        # end-to-end tests (Playwright, against the production build)
 npm run typecheck
 npm run lint       # oxlint
-npm run build      # gera dist/ estático
+npm run build      # static build in dist/
 ```
 
-Na primeira vez, instale o navegador dos testes com
-`npx playwright install --with-deps chromium`. Os testes de ponta a ponta
-cobrem desktop e celular (Pixel 7), incluindo backup, sincronização entre dois
-"dispositivos" e uso offline. O CI (`.github/workflows/ci.yml`) roda tudo a
-cada push.
+The first time, install the test browser with
+`npx playwright install --with-deps chromium`. The end-to-end tests cover
+desktop and mobile (Pixel 7), including backup, sync between two "devices" and
+offline use. CI (`.github/workflows/ci.yml`) runs everything on every push.
 
-O `dist/` pode ser servido de qualquer host estático ou subcaminho: a
-aplicação usa rotas por hash e caminhos relativos.
+`dist/` can be served from any static host or sub-path: the app uses hash
+routing and relative URLs.
 
-## Decisões técnicas
+## Technical decisions
 
-**React + Vite + TypeScript.** O requisito decisivo é o editor com UX de
-Notion. O [BlockNote](https://www.blocknotejs.org/) (sobre
-ProseMirror/Tiptap) entrega isso pronto: menu `/`, alça de arrastar, barra de
-formatação flutuante, blocos aninhados, atalhos de markdown, localização em
-português. Ele é React-first; em Svelte, Solid ou Vue seria preciso reconstruir
-essa camada de UI sobre o Tiptap. O Vite gera um build estático e o editor é
-carregado sob demanda, só na página do dia.
+**React + Vite + TypeScript.** The deciding requirement is a Notion-like
+editor. [BlockNote](https://www.blocknotejs.org/) (built on ProseMirror/Tiptap)
+ships it ready-made: `/` menu, drag handle, floating formatting toolbar, nested
+blocks, markdown shortcuts. It is React-first; in Svelte, Solid or Vue that
+whole UI layer would have to be rebuilt on top of Tiptap. Vite produces a
+static build, and the editor is loaded on demand, only on the day page.
 
-**IndexedDB via Dexie para armazenamento.** Comparado a `localStorage`
-(~5 MB, síncrono, só strings), o IndexedDB tem cota de centenas de MB ou mais,
-é assíncrono, transacional e indexado. O Dexie adiciona um esquema versionado,
-índices compostos (`[date+createdAt]`) e consultas reativas
-(`useLiveQuery`), de modo que as views se atualizam sozinhas quando os dados
-mudam. Na inicialização o app pede `navigator.storage.persist()` para que o
-navegador não descarte os dados sob pressão de espaço. OPFS e SQLite-WASM
-foram descartados: são mais pesados e não acrescentam nada para este volume de
-dados.
+**IndexedDB via Dexie for storage.** Compared with `localStorage` (~5 MB,
+synchronous, strings only), IndexedDB offers hundreds of MB or more and is
+asynchronous, transactional and indexed. Dexie adds a versioned schema,
+compound indexes (`[date+createdAt]`) and reactive queries (`useLiveQuery`), so
+views update themselves when data changes. On startup the app requests
+`navigator.storage.persist()` so the browser doesn't evict data under storage
+pressure. OPFS and SQLite-WASM were ruled out: heavier, and they add nothing
+at this data volume.
 
-**Modelo de dados.** Cada bloco de inserção é uma linha:
+**Data model.** Each entry is one row:
 
 ```ts
-{ id, date: "AAAA-MM-DD", createdAt, updatedAt, content, text, html }
+{ id, date: "YYYY-MM-DD", createdAt, updatedAt, content, text, html }
 ```
 
-`content` é o documento do BlockNote (fonte da verdade). `text` e `html` são
-projeções derivadas a cada salvamento: `text` alimenta a busca e os trechos,
-`html` permite renderizar a visão completa sem instanciar um editor por bloco.
-O backup guarda só `content`; as projeções são recalculadas na importação.
+`content` is the BlockNote document (source of truth). `text` and `html` are
+projections derived on every save: `text` feeds search and snippets, `html`
+renders the full view without instantiating one editor per entry. Backups keep
+only `content`; the projections are rebuilt on import.
 
-**Datas em calendário local.** O dia é uma chave `AAAA-MM-DD` calculada no fuso
-local, nunca em UTC, para que um registro feito às 23h não caia no dia
-seguinte.
+**Local-calendar dates.** The day is a `YYYY-MM-DD` key computed in the local
+time zone, never in UTC, so an entry written at 11 pm doesn't land on the next
+day.
 
-**Busca.** Em memória sobre `text`, normalizada (NFD, sem diacríticos,
-minúsculas), exigindo que todos os termos apareçam. Para um diário pessoal
-(milhares de blocos) isso responde instantaneamente e não exige um índice
-separado para manter.
+**Search.** In memory over `text`, normalized (NFD, diacritics stripped,
+lowercase), requiring every term to appear. For a personal journal (thousands
+of entries) this answers instantly and needs no separate index to maintain.
 
-**Sincronização por pasta e exclusões.** A File System Access API dá acesso
-de leitura e escrita a uma pasta escolhida pelo usuário, sem servidor. O
-serviço de nuvem que já sincroniza aquela pasta faz o transporte entre
-dispositivos. A mesclagem é por bloco: vence a versão com `updatedAt` mais
-recente. Para que uma exclusão não seja desfeita por uma cópia antiga, cada
-exclusão vira uma *tombstone* (`{ id, deletedAt }`) que também é sincronizada;
-um bloco só volta se for editado depois de excluído. As regras ficam em uma
-função pura (`src/db/merge.ts`) com testes próprios. Rodadas de sincronização
-de várias abas são serializadas com a Web Locks API. Firefox e Safari ainda
-não oferecem essa API; neles o recurso aparece como indisponível e o backup
-manual continua valendo.
+**Folder sync and deletions.** The File System Access API grants read/write
+access to a folder the user picks, with no server. Whatever cloud service
+already syncs that folder carries it between devices. Merging is per entry: the
+copy with the most recent `updatedAt` wins. So that an old copy can't undo a
+deletion, each deletion becomes a *tombstone* (`{ id, deletedAt }`) that is
+synced as well; an entry only comes back if it is edited after being deleted.
+The rules live in a pure function (`src/db/merge.ts`) with its own tests. Sync
+rounds from several tabs are serialized with the Web Locks API. Firefox and
+Safari don't offer this API yet; there the feature shows as unavailable and
+manual backup still works.
 
-**PWA.** Um service worker (Workbox, via `vite-plugin-pwa`) pré-carrega o app,
-o editor e a fonte latina, de modo que tudo funciona sem rede a partir da
-primeira visita. Dados de emoji de outros idiomas só são baixados se usados.
-Atualizações são aplicadas na visita seguinte, nunca recarregando a página
-enquanto você escreve.
+**PWA.** A service worker (Workbox, via `vite-plugin-pwa`) precaches the app,
+the editor and the Latin font, so everything works without a network from the
+first visit on. Emoji data for other languages is downloaded only if used.
+Updates apply on the next visit, never reloading the page while you type.
 
-**Tipografia e tema.** [Literata](https://github.com/googlefonts/literata),
-uma serifa desenhada para leitura longa em tela, com eixo de tamanho óptico,
-servida localmente (sem requisições externas). As paletas clara e escura usam
-tons quentes de papel e tinta, com contraste em torno de 12:1 no texto
-principal: alto o bastante para ler bem, sem o ofuscamento de preto puro no
-branco puro. O tema segue o sistema até você escolher um no botão do topo.
+**Typography and theme.** [Literata](https://github.com/googlefonts/literata),
+a serif designed for long-form reading on screens, with an optical size axis,
+served locally (no external requests). The light and dark palettes use warm
+paper and ink tones, with about 12:1 contrast for body text: high enough to
+read comfortably, without the glare of pure black on pure white. The theme
+follows the OS until you pick one with the button at the top.
