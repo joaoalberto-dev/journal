@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import { todayKey } from "../lib/date";
 import { useTheme } from "../lib/theme";
 import "./header.css";
@@ -38,9 +38,9 @@ export function Header() {
   return (
     <header className="site-header">
       <nav className="site-nav" aria-label="Principal">
-        <NavLink to="/todos" className="brand">
+        <Link to={`/dia/${todayKey()}`} className="brand">
           Journal
-        </NavLink>
+        </Link>
         <div className="site-nav-links">
           <NavLink to={`/dia/${todayKey()}`}>Hoje</NavLink>
           <NavLink to="/todos">Todos os registros</NavLink>
