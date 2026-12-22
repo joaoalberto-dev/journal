@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { SyncControls } from "./SyncControls";
 
 export function BackupControls() {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -25,7 +26,8 @@ export function BackupControls() {
 
   return (
     <footer className="backup">
-      <p>Os registros ficam apenas neste navegador. Faça backups de vez em quando.</p>
+      <SyncControls />
+      <p>Os registros ficam guardados neste navegador. Faça backups de vez em quando.</p>
       <div className="backup-actions">
         <button type="button" className="text-button" onClick={onExport}>
           Exportar backup

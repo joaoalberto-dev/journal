@@ -167,6 +167,23 @@
   margin: 0.4rem 0;
 }
 
+.sync,
+.sync-note {
+  max-width: 30rem;
+  margin: 0 auto 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sync strong {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.sync[data-status="error"] p {
+  color: var(--danger);
+}
+
 .backup-actions {
   display: flex;
   justify-content: center;
