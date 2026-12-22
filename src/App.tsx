@@ -3,6 +3,7 @@ import { HashRouter, Navigate, Route, Routes } from "react-router";
 import { Header } from "./components/Header";
 import { requestPersistentStorage } from "./db/db";
 import { todayKey } from "./lib/date";
+import { initSync } from "./sync/state";
 import { AllView } from "./views/all/AllView";
 
 // The editor is the heaviest dependency; load it only for the day view.
@@ -15,6 +16,7 @@ function TodayRedirect() {
 export default function App() {
   useEffect(() => {
     void requestPersistentStorage();
+    void initSync();
   }, []);
 
   // Hash routing keeps the app a set of static files with no server rewrites.
