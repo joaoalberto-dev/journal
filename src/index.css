@@ -3,7 +3,7 @@
 
 /*
  * Design tokens.
- * Contrast is kept high enough for long reading (≈11:1 for body text)
+ * Contrast is kept high enough for long reading (≈12:1 for body text, ≈5:1 muted, ≈4:1 faint)
  * without pure black/white, which tends to cause glare.
  */
 :root {
@@ -15,7 +15,7 @@
   --bg-hover: #efebe3;
   --text: #33302b;
   --text-muted: #6f695f;
-  --text-faint: #9a9488;
+  --text-faint: #827c70;
   --border: #e4dfd5;
   --border-strong: #cfc8bb;
   --accent: #8a5a2b;
@@ -35,7 +35,7 @@
   --bg-hover: #2c2a27;
   --text: #dcd7cd;
   --text-muted: #9d978b;
-  --text-faint: #6f6a61;
+  --text-faint: #7f796f;
   --border: #33312d;
   --border-strong: #46433d;
   --accent: #d2a26e;
