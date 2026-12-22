@@ -23,7 +23,10 @@ export async function saveEntry(
 }
 
 export async function deleteEntry(id: string): Promise<void> {
-  await db.entries.delete(id);
+  await db.transaction("rw", db.entries, db.tombstones, async () => {
+    await db.entries.delete(id);
+    await db.tombstones.put({ id, deletedAt: Date.now() });
+  });
 }
 
 /** Entries of one day, oldest first. `undefined` while loading. */

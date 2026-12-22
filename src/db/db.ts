@@ -18,12 +18,31 @@ export interface Entry {
   html: string;
 }
 
+/** Marks a deleted entry so merges from other copies do not revive it. */
+export interface Tombstone {
+  id: string;
+  deletedAt: number;
+}
+
+/** Small key/value store for app settings (e.g. the sync folder handle). */
+export interface Setting {
+  key: string;
+  value: unknown;
+}
+
 export const db = new Dexie("journal") as Dexie & {
   entries: EntityTable<Entry, "id">;
+  tombstones: EntityTable<Tombstone, "id">;
+  settings: EntityTable<Setting, "key">;
 };
 
 db.version(1).stores({
   entries: "id, date, createdAt, [date+createdAt]",
+});
+
+db.version(2).stores({
+  tombstones: "id",
+  settings: "key",
 });
 
 /** Ask the browser not to evict our data under storage pressure. */
