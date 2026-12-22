@@ -3,27 +3,27 @@ import { matches, parseQuery, snippet } from "./search";
 
 describe("search", () => {
   it("ignores case and accents", () => {
-    expect(matches("Café com Açúcar", parseQuery("cafe acucar"))).toBe(true);
-    expect(matches("Café com Açúcar", parseQuery("chá"))).toBe(false);
+    expect(matches("Crème Brûlée at the Café", parseQuery("creme cafe"))).toBe(true);
+    expect(matches("Crème Brûlée at the Café", parseQuery("thé glacé"))).toBe(false);
   });
 
   it("requires every term", () => {
-    expect(matches("um dois três", parseQuery("um tres"))).toBe(true);
-    expect(matches("um dois três", parseQuery("um quatro"))).toBe(false);
+    expect(matches("one two three", parseQuery("one three"))).toBe(true);
+    expect(matches("one two three", parseQuery("one four"))).toBe(false);
   });
 
   it("highlights hits in the original text", () => {
-    const segs = snippet("Tomei um café ótimo hoje", parseQuery("cafe otimo"));
-    expect(segs.filter((s) => s.hit).map((s) => s.text)).toEqual(["café", "ótimo"]);
-    expect(segs.map((s) => s.text).join("")).toBe("Tomei um café ótimo hoje");
+    const segs = snippet("A naïve café visit today", parseQuery("cafe naive"));
+    expect(segs.filter((s) => s.hit).map((s) => s.text)).toEqual(["naïve", "café"]);
+    expect(segs.map((s) => s.text).join("")).toBe("A naïve café visit today");
   });
 
   it("trims long text around the first hit", () => {
-    const text = `${"a ".repeat(200)}alvo${" b".repeat(200)}`;
-    const segs = snippet(text, ["alvo"], 20);
+    const text = `${"a ".repeat(200)}target${" b".repeat(200)}`;
+    const segs = snippet(text, ["target"], 20);
     const joined = segs.map((s) => s.text).join("");
     expect(joined.startsWith("… ")).toBe(true);
     expect(joined.endsWith(" …")).toBe(true);
-    expect(joined).toContain("alvo");
+    expect(joined).toContain("target");
   });
 });
